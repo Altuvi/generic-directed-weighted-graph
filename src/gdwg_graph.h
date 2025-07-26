@@ -15,15 +15,18 @@
 //       ... this won't just compile
 //       straight away
 namespace gdwg {
+
+	// Forward declaration
+	template<typename N, typename E>
+	class Graph;
+
 	template<typename N, typename E>
 	class Edge {
 	 public:
 		virtual ~Edge() = default; // Public destructor
-
 	 private:
 		// You may need to add data members and member functions
-		template<typename, typename>
-		friend class Graph;
+		friend class Graph<N, E>;
 	};
 
 	template<typename N, typename E>
@@ -38,30 +41,52 @@ namespace gdwg {
 	 private:
 	};
 
+	template<typename N, typename E>
+	struct EdgeComparator {
+		// Return true if a should be ordered before b
+		auto operator()(const std::unique_ptr<Edge<N, E>>& a, const std::unique_ptr<Edge<N, E>>& b) const -> bool {
+			const auto weight_a = a->get_weight();
+			const auto weight_b = b->get_weight();
+
+			if (!weight_a.has_value() && weight_b.has_value()) {
+				return true;
+			}
+			if (weight_a.has_value() && !weight_b.has_value()) {
+				return false;
+			}
+
+			// If both unweighted, return false
+			if (!weight_a.has_value() && !weight_b.has_value()) {
+				return false;
+			}
+
+			// Both weight at this point
+			return *weight_a < *weight_b;
+		}
+	};
+
 	template<typename N, typename E> // N: type of node, E: type of edge
 	class Graph {
 	 public:
 		// Your member functions go here
 		// Constructors
-		Graph() noexcept = default;
-
-		Graph(std::initializer_list<N> il);
-
+		Graph() noexcept = default; // Default constructor
+		Graph(std::initializer_list<N> il); // Initializer list constructor
 		template<typename InputIt>
-		Graph(InputIt first, InputIt last);
-
+		Graph(InputIt first, InputIt last); // Iterator constructor
 		Graph(Graph&& other) noexcept; // move constructor
-
 		auto operator=(Graph&& other) noexcept -> Graph&; // move assignment
-
 		Graph(Graph const& other); // copy constructor
-
 		auto operator=(Graph const& other) -> Graph&; // copy assignment
 
 	 private:
 		// Adjacency list of graph
-		// {source_node: {destination_node, Edge}}
-		std::map<N, std::map<N, std::unique_ptr<Edge<N, E>>>> adjacency_list_;
+		// {source_node: {destination_node, set(Edges)}} sorted by weight
+		using EdgeSet = std::set<std::unique_ptr<Edge<N, E>>, EdgeComparator<N, E>>;
+		using NodeMap = std::map<N, EdgeSet>; // Mapping from destination to a set of edges
+
+		// The primary data structure
+		std::map<N, NodeMap> adjacency_list_;
 	};
 
 	// Constructor using initalizer list
@@ -95,6 +120,17 @@ namespace gdwg {
 		return *this;
 	}
 
+	// Copy constructor: TODO
+
+	// Copy assignment
+	template<typename N, typename E>
+	auto Graph<N, E>::operator=(Graph const& other) -> Graph& {
+		if (this != &other) {
+			Graph temp{other};
+			std::swap(adjacency_list_, temp.adjacency_list_);
+		}
+		return *this;
+	}
 } // namespace gdwg
 
 #endif // GDWG_GRAPH_H
