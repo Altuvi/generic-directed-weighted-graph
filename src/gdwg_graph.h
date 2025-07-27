@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <set>
+#include <sstream>
 #include <string>
 #include <utility>
 
@@ -24,11 +25,11 @@ namespace gdwg {
 	class Edge {
 	 public:
 		virtual ~Edge() = default; // Public destructor
-		virtual auto print_edge() -> std::string = 0;
-		virtual auto is_weighted() -> bool = 0;
-		virtual auto get_weight() -> std::optional<E> = 0;
-		virtual auto get_nodes() -> std::pair<N, N> = 0;
-		virtual auto operator==(Edge const& other) -> bool = 0;
+		virtual auto print_edge() const -> std::string = 0;
+		virtual auto is_weighted() const -> bool = 0;
+		virtual auto get_weight() const -> std::optional<E> = 0;
+		virtual auto get_nodes() const -> std::pair<N, N> = 0;
+		virtual auto operator==(Edge const& other) const -> bool = 0;
 
 	 private:
 		// You may need to add data members and member functions
@@ -43,6 +44,24 @@ namespace gdwg {
 		, dst_{dst}
 		, weight_{weight} {}
 
+		auto print_edge() const -> std::string override {
+			auto oss = std::ostringstream{};
+			oss << src_ << " -> " << dst_ << " | W | " << weight_;
+			return oss.str();
+		}
+
+		auto is_weighted() const -> bool override {
+			return true;
+		}
+
+		auto get_weight() const -> std::optional<E> override {
+			return weight_;
+		}
+
+		auto get_nodes() const -> std::pair<N, N> override {
+			return {src_, dst_};
+		}
+
 	 private:
 		N src_;
 		N dst_;
@@ -55,6 +74,24 @@ namespace gdwg {
 		UnweightedEdge(N const& src, N const& dst)
 		: src_{src}
 		, dst_{dst} {}
+
+		auto print_edge() const -> std::string override {
+			auto oss = std::ostringstream{};
+			oss << src_ << " -> " << dst_ << " | U";
+			return oss.str();
+		}
+
+		auto is_weighted() const -> bool override {
+			return false;
+		}
+
+		auto get_weight() const -> std::optional<E> override {
+			return nullptr;
+		}
+
+		auto get_nodes() const -> std::pair<N, N> override {
+			return {src_, dst_};
+		}
 
 	 private:
 		N src_;
