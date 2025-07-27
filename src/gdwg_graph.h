@@ -62,6 +62,17 @@ namespace gdwg {
 			return {src_, dst_};
 		}
 
+		auto operator==(Edge<N, E> const& other) const -> bool override {
+			const auto other_weight = other.get_weight();
+			// Return false if other node is unweighted
+			if (!other_weight.has_value()) {
+				return false;
+			}
+
+			const auto other_nodes = other.get_nodes();
+			return src_ == other_nodes.first && dst_ == other_nodes.second && weight_ == other_weight.value();
+		}
+
 	 private:
 		N src_;
 		N dst_;
@@ -91,6 +102,17 @@ namespace gdwg {
 
 		auto get_nodes() const -> std::pair<N, N> override {
 			return {src_, dst_};
+		}
+
+		auto operator==(Edge<N, E> const& other) const -> bool override {
+			const auto other_weight = other.get_weight();
+			// Return false if other node is weighted
+			if (other_weight.has_value()) {
+				return false;
+			}
+
+			const auto other_nodes = other.get_nodes();
+			return src_ == other_nodes.first && dst_ == other_nodes.second;
 		}
 
 	 private:
