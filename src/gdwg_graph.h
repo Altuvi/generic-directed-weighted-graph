@@ -24,6 +24,12 @@ namespace gdwg {
 	class Edge {
 	 public:
 		virtual ~Edge() = default; // Public destructor
+		virtual auto print_edge() -> std::string = 0;
+		virtual auto is_weighted() -> bool = 0;
+		virtual auto get_weight() -> std::optional<E> = 0;
+		virtual auto get_nodes() -> std::pair<N, N> = 0;
+		virtual auto operator==(Edge const& other) -> bool = 0;
+
 	 private:
 		// You may need to add data members and member functions
 		friend class Graph<N, E>;
@@ -32,13 +38,27 @@ namespace gdwg {
 	template<typename N, typename E>
 	class WeightedEdge : public Edge<N, E> {
 	 public:
+		WeightedEdge(N const& src, N const& dst, E const& weight)
+		: src_{src}
+		, dst_{dst}
+		, weight_{weight} {}
+
 	 private:
+		N src_;
+		N dst_;
+		E weight_;
 	};
 
 	template<typename N, typename E>
 	class UnweightedEdge : public Edge<N, E> {
 	 public:
+		UnweightedEdge(N const& src, N const& dst)
+		: src_{src}
+		, dst_{dst} {}
+
 	 private:
+		N src_;
+		N dst_;
 	};
 
 	template<typename N, typename E>
@@ -60,7 +80,7 @@ namespace gdwg {
 				return false;
 			}
 
-			// Both weight at this point
+			// Both weighted at this point
 			return *weight_a < *weight_b;
 		}
 	};
@@ -83,9 +103,8 @@ namespace gdwg {
 		// Adjacency list of graph
 		// {source_node: {destination_node, set(Edges)}} sorted by weight
 		using EdgeSet = std::set<std::unique_ptr<Edge<N, E>>, EdgeComparator<N, E>>;
-		using NodeMap = std::map<N, EdgeSet>; // Mapping from destination to a set of edges
+		using NodeMap = std::map<N, EdgeSet>;
 
-		// The primary data structure
 		std::map<N, NodeMap> adjacency_list_;
 	};
 
