@@ -158,6 +158,46 @@ namespace gdwg {
 		Graph(Graph const& other); // copy constructor
 		auto operator=(Graph const& other) -> Graph&; // copy assignment
 
+		// Modifiers
+		auto insert_node(N const& value) -> bool {
+			if (adjacency_list_.count(value)) {
+				return false;
+			}
+			// Node doesn't exist so default create one
+			adjacency_list_[value];
+			return true;
+		}
+
+		// Accessors
+		[[nodiscard]] auto is_node(N const& value) const -> bool {
+			return adjacency_list_.count(value) == 1;
+		}
+
+		[[nodiscard]] auto empty() const -> bool {
+			return adjacency_list_.empty();
+		}
+
+		[[nodiscard]] auto is_connected(N const& src, N const& dst) const -> bool {
+			if (!isnode(src) || !is_node(dst)) {
+				throw std::runtime_error("Cannot call gdwg::Graph<N, E>::is_connected if src or dst node don't exist "
+				                         "in the graph");
+			}
+
+			// Find source node
+			const auto src_it = adjacency_list_.find(src);
+
+			// Find destination node
+			const auto& dst_map = src_it->second;
+			const auto dst_it = dst_map.find(dst);
+
+			// Source exists but no edges to destination
+			if (dst_it == dst_map.end())
+				return false;
+
+			const auto& edge_set = dst_it->second;
+			return !edge_set.empty();
+		}
+
 	 private:
 		// Adjacency list of graph
 		// {source_node: {destination_node, set(Edges)}} sorted by weight
@@ -167,14 +207,6 @@ namespace gdwg {
 		std::map<N, NodeMap> adjacency_list_;
 	};
 
-	// Constructor using initalizer list
-	template<typename N, typename E>
-	Graph<N, E>::Graph(std::initializer_list<N> il) {
-		for (const auto& node : il) {
-			adjacency_list_[node]; // Adds node with empty edge map
-		}
-	}
-
 	// Constructor using iterator
 	template<typename N, typename E>
 	template<typename InputIt>
@@ -183,6 +215,11 @@ namespace gdwg {
 			adjacency_list_[*it];
 		}
 	}
+
+	// Constructor using initalizer list
+	template<typename N, typename E>
+	Graph<N, E>::Graph(std::initializer_list<N> il)
+	: Graph(il.begin(), il.end()) {}
 
 	// Move constructor
 	template<typename N, typename E>
