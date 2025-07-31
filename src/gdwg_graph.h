@@ -172,7 +172,9 @@ namespace gdwg {
 			iterator() = default;
 
 			// Iterator source
-			auto operator*() -> reference;
+			auto operator*() const -> reference {
+				return {outer_it_->first, inner_it_->first, (*edge_it_)->get_weight()};
+			};
 
 			// Iterator traversal
 			auto operator++() -> iterator&;
@@ -181,7 +183,9 @@ namespace gdwg {
 			auto operator--(int) -> iterator;
 
 			// Iterator comparison
-			auto operator==(iterator const& other) -> bool;
+			auto operator==(iterator const& other) -> bool {
+				return {outer_it_ == other.outer_it_ && inner_it_ == other.inner_it_ && edge_it_ == other.edge_it_};
+			}
 
 		 private:
 			// Iterator to outer map pointing to current source node
@@ -328,6 +332,10 @@ namespace gdwg {
 
 		// }
 
+		// Iterator Access
+		[[nodiscard]] auto begin() const -> iterator;
+		[[nodiscard]] auto end() const -> iterator;
+
 	 private:
 		// Adjacency list of graph
 		// {source_node: {destination_node, set(Edges)}} sorted by weight
@@ -376,6 +384,27 @@ namespace gdwg {
 		}
 		return *this;
 	}
+
+	// Iterator access
+	template<typename N, typename E>
+	[[nodiscard]] auto Graph<N, E>::begin() const -> iterator {}
+
+	template<typename N, typename E>
+	[[nodiscard]] auto Graph<N, E>::end() const -> iterator {}
+
+	// template<typename N, typename E>
+	// auto Graph<N, E>::iterator::operator++() -> iterator& {
+	// 	while ()
+	// }
+
+	// template<typename N, typename E>
+	// auto Graph<N, E>::iterator::operator++(int) -> iterator;
+
+	// template<typename N, typename E>
+	// auto Graph<N, E>::iterator::operator--() -> iterator&;
+
+	// template<typename N, typename E>
+	// auto Graph<N, E>::iterator::operator--(int) -> iterator;
 } // namespace gdwg
 
 #endif // GDWG_GRAPH_H
