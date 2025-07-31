@@ -443,14 +443,52 @@ namespace gdwg {
 		return *this; // end()
 	}
 
-	// template<typename N, typename E>
-	// auto Graph<N, E>::iterator::operator++(int) -> iterator;
+	template<typename N, typename E>
+	auto Graph<N, E>::iterator::operator++(int) -> iterator {
+		auto temp = *this;
+		++*this;
+		return temp;
+	}
 
-	// template<typename N, typename E>
-	// auto Graph<N, E>::iterator::operator--() -> iterator&;
+	template<typename N, typename E>
+	auto Graph<N, E>::iterator::operator--() -> iterator& {
+		// Decrementing end() iter
+		if (outer_it_ = parent_graph_->adjacency_list_.cend()) {
+			outer_it_ = std::prev(parent_graph_->adjacency_list_.cend());
+			inner_it_ = std::prev(outer_it_->second.cend());
+			edge_it_ = std::prev(inner_it_->second.cend());
+			return *this;
+		}
 
-	// template<typename N, typename E>
-	// auto Graph<N, E>::iterator::operator--(int) -> iterator;
+		// If iter not at start of edge set
+		if (edge_it_ != inner_it_->second.cbegin()) {
+			--edge_it_;
+			return *this;
+		}
+
+		// Point to previous dst node and last edge
+		if (inner_it_ != outer_it_->second.cbegin()) {
+			--inner_it_;
+			edge_it_ = std::prev(inner_it_->second.cend());
+			return *this;
+		}
+
+		if (outer_it_ != parent_graph_->adjacency_list_.cbegin()) {
+			--outer_it_;
+			inner_it_ = std::prev(outer_it_->second.cend());
+			edge_it_ = std::prev(inner_it_->second.cend());
+			return *this;
+		}
+
+		return *this;
+	}
+
+	template<typename N, typename E>
+	auto Graph<N, E>::iterator::operator--(int) -> iterator {
+		auto temp = *this;
+		--*this;
+		return temp;
+	}
 } // namespace gdwg
 
 #endif // GDWG_GRAPH_H
