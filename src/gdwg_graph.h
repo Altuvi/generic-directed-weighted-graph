@@ -198,6 +198,39 @@ namespace gdwg {
 			return !edge_set.empty();
 		}
 
+		[[nodiscard]] auto nodes() const -> std::vector<N> {
+			auto nodes_vec = std::vector<N>{};
+			for (const auto& pair : adjacency_list_) {
+				nodes_vec.push_back(pair.first);
+			}
+			return nodes_vec;
+		}
+
+		[[nodiscard]] auto edges(N const& src, N const& dst) const -> std::vector<std::unique_ptr<Edge<N, E>>> {
+			if (!is_node(src) || !is_node(dst)) {
+				throw std::runtime_error("Cannot call gdwg::Graph<N, E>::edges if src or dst node don't exist in the "
+				                         "graph");
+			}
+			auto edges_vec = std::vector<std::unique_ptr<Edge<N, E>>>{};
+
+			// Find source node
+			const auto src_it = adjacency_list_.find(src);
+
+			// Find destination node
+			const auto& dst_map = src_it->second;
+			const auto dst_it = dst_map.find(dst);
+
+			if (dst_it == dst_map.end()) {
+				return edges_vec;
+			}
+
+			const auto& edge_set = dst_it->second;
+			for (const auto& edge_ptr : edge_set) {
+				edges_vec.push_back(edge_ptr->clone());
+			}
+			return edges_vec;
+		}
+
 	 private:
 		// Adjacency list of graph
 		// {source_node: {destination_node, set(Edges)}} sorted by weight
