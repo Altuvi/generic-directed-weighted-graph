@@ -266,21 +266,26 @@ namespace gdwg {
 
 		// Accessors
 		[[nodiscard]] auto is_node(N const& value) const -> bool {
-			return adjacency_list_.count(value) == 1;
+			return all_nodes_.count(value);
 		}
 
 		[[nodiscard]] auto empty() const -> bool {
-			return adjacency_list_.empty();
+			return all_nodes_.empty();
 		}
 
 		[[nodiscard]] auto is_connected(N const& src, N const& dst) const -> bool {
-			if (!isnode(src) || !is_node(dst)) {
+			if (!is_node(src) || !is_node(dst)) {
 				throw std::runtime_error("Cannot call gdwg::Graph<N, E>::is_connected if src or dst node don't exist "
 				                         "in the graph");
 			}
 
 			// Find source node
 			const auto src_it = adjacency_list_.find(src);
+
+			// Check if source node has outgoing edges
+			if (src_it == adjacency_list_.end()) {
+				return false;
+			}
 
 			// Find destination node
 			const auto& dst_map = src_it->second;
@@ -290,16 +295,13 @@ namespace gdwg {
 			if (dst_it == dst_map.end())
 				return false;
 
+			// Is connected if edge set is not empty
 			const auto& edge_set = dst_it->second;
 			return !edge_set.empty();
 		}
 
 		[[nodiscard]] auto nodes() const -> std::vector<N> {
-			auto nodes_vec = std::vector<N>{};
-			for (const auto& pair : adjacency_list_) {
-				nodes_vec.push_back(pair.first);
-			}
-			return nodes_vec;
+			return {all_nodes_.cbegin(), all_nodes_.cend()};
 		}
 
 		[[nodiscard]] auto edges(N const& src, N const& dst) const -> std::vector<std::unique_ptr<Edge<N, E>>> {
@@ -312,10 +314,16 @@ namespace gdwg {
 			// Find source node
 			const auto src_it = adjacency_list_.find(src);
 
+			// If no outgoing edges from src node, return empty vector
+			if (src_it == adjacency_list_.end()) {
+				return edges_vec;
+			}
+
 			// Find destination node
 			const auto& dst_map = src_it->second;
 			const auto dst_it = dst_map.find(dst);
 
+			// If no edges between src and dst nodes, return empty vector
 			if (dst_it == dst_map.end()) {
 				return edges_vec;
 			}
@@ -337,12 +345,14 @@ namespace gdwg {
 		[[nodiscard]] auto end() const -> iterator;
 
 	 private:
-		// Adjacency list of graph
+		// Adjacency list of graph containing only nodes with edges between them
 		// {source_node: {destination_node, set(Edges)}} sorted by weight
 		using EdgeSet = std::set<std::unique_ptr<Edge<N, E>>, EdgeComparator<N, E>>;
 		using NodeMap = std::map<N, EdgeSet>;
 
 		std::map<N, NodeMap> adjacency_list_;
+
+		std::set<N> all_nodes_;
 	};
 
 	// Constructor using iterator
@@ -387,7 +397,16 @@ namespace gdwg {
 
 	// Iterator access
 	template<typename N, typename E>
-	[[nodiscard]] auto Graph<N, E>::begin() const -> iterator {}
+	[[nodiscard]] auto Graph<N, E>::begin() const -> iterator {
+		if (adjacency_list_.empty()) {
+			return end();
+		}
+
+		auto outer_it = adjacency_list_.cbegin();
+		auto inner_it = outer_it->second.cbegin();
+		auto edge_it = inner_it->second.cbegin();
+		return iterator(this, outer_it, inner_it, edge_it);
+	}
 
 	template<typename N, typename E>
 	[[nodiscard]] auto Graph<N, E>::end() const -> iterator {}
