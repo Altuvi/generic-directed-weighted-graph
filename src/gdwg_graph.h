@@ -188,6 +188,9 @@ namespace gdwg {
 			}
 
 		 private:
+			// Pointer to Graph object
+			Graph<N, E> const* parent_graph_;
+
 			// Iterator to outer map pointing to current source node
 			// Iterator to inner map pointing to destination node
 			// Iterator to edge set pointing to current edge
@@ -205,8 +208,9 @@ namespace gdwg {
 			InnerMapIter inner_it_;
 			EdgeSetIter edge_it_;
 
-			explicit iterator(OuterMapIter outer, InnerMapIter inner, EdgeSetIter edge)
-			: outer_it_{outer}
+			explicit iterator(Graph<N, E> const* parent, OuterMapIter outer, InnerMapIter inner, EdgeSetIter edge)
+			: parent_graph_{parent}
+			, outer_it_{outer}
 			, inner_it_{inner}
 			, edge_it_{edge} {}
 
@@ -409,12 +413,35 @@ namespace gdwg {
 	}
 
 	template<typename N, typename E>
-	[[nodiscard]] auto Graph<N, E>::end() const -> iterator {}
+	[[nodiscard]] auto Graph<N, E>::end() const -> iterator {
+		auto outer_it = adjacency_list_.cend();
+		return iterator(this, outer_it, {}, {});
+	}
 
-	// template<typename N, typename E>
-	// auto Graph<N, E>::iterator::operator++() -> iterator& {
-	// 	while ()
-	// }
+	template<typename N, typename E>
+	auto Graph<N, E>::iterator::operator++() -> iterator& {
+		++edge_it_;
+		// If not reach end of edge set return
+		if (edge_it_ != inner_it_->second.cend())
+			return *this;
+
+		// End of edge set reached, increment dst iter
+		++inner_it_;
+		if (inner_it_ != outer_it_->second.cend()) {
+			edge_it_ = inner_it_->second.cbegin();
+			return *this;
+		}
+
+		// End of dst keys reached, increment src iter
+		++outer_it_;
+		if (outer_it_ != parent_graph_->adjacency_list_.cend()) {
+			inner_it_ = outer_it_->second.cbegin();
+			edge_it_ = inner_it_->second.cbegin();
+			return *this;
+		}
+
+		return *this; // end()
+	}
 
 	// template<typename N, typename E>
 	// auto Graph<N, E>::iterator::operator++(int) -> iterator;
