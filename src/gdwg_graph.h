@@ -177,6 +177,36 @@ namespace gdwg {
 			return true;
 		}
 
+		auto insert_edge(N const& src, N const& dst, std::optional<E> weight = std::nullopt) -> bool {
+			if (!is_node(src) || !is_node(dst)) {
+				throw std::runtime_error("Cannot call gdwg::Graph<N, E>::insert_edge when either src or dst node does "
+				                         "not exist");
+			}
+
+			auto new_edge = std::unique_ptr<Edge<N, E>>{};
+			if (weight.has_value()) {
+				new_edge = std::make_unique<WeightedEdge<N, E>>(src, dst, *weight);
+			}
+			else {
+				new_edge = std::make_unique<UnweightedEdge<N, E>>(src, dst);
+			}
+
+			// insert() returns pair of iterator to inserted element and bool if insertion took place
+			const auto [iter, was_inserted] = adjacency_list_[src][dst].insert(std::move(new_edge));
+
+			return was_inserted;
+		}
+
+		// auto replace_node(N const& old_data, N const& new_data) -> bool {
+		// 	if !(is_node(old_data)) {
+		// 		throw std::runtime_error("Cannot call gdwg::Graph<N, E>::replace_node on a node that doesn't exist");
+		// 	}
+
+		// 	// Replace node by:
+		// 	// 1. Collect all affected edges
+
+		// }
+
 		// Accessors
 		[[nodiscard]] auto is_node(N const& value) const -> bool {
 			return adjacency_list_.count(value) == 1;
