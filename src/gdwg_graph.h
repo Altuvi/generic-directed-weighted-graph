@@ -184,7 +184,28 @@ namespace gdwg {
 			auto operator==(iterator const& other) -> bool;
 
 		 private:
-			// explicit iterator(unspecified);
+			// Iterator to outer map pointing to current source node
+			// Iterator to inner map pointing to destination node
+			// Iterator to edge set pointing to current edge
+
+			using OuterMap =
+			    typename std::map<N, std::map<N, std::set<std::unique_ptr<Edge<N, E>>, EdgeComparator<N, E>>>>;
+			using InnerMap = typename OuterMap::mapped_type;
+			using EdgeSet = typename InnerMap::mapped_type;
+
+			using OuterMapIter = typename OuterMap::const_iterator;
+			using InnerMapIter = typename InnerMap::const_iterator;
+			using EdgeSetIter = typename EdgeSet::const_iterator;
+
+			OuterMapIter outer_it_;
+			InnerMapIter inner_it_;
+			EdgeSetIter edge_it_;
+
+			explicit iterator(OuterMapIter outer, InnerMapIter inner, EdgeSetIter edge)
+			: outer_it_{outer}
+			, inner_it_{inner}
+			, edge_it_{edge} {}
+
 			friend class Graph<N, E>;
 		};
 
