@@ -156,6 +156,38 @@ namespace gdwg {
 	template<typename N, typename E> // N: type of node, E: type of edge
 	class Graph {
 	 public:
+		class iterator {
+		 public:
+			using value_type = struct {
+				N from;
+				N to;
+				std::optional<E> weight;
+			};
+			using reference = value_type;
+			using pointer = void;
+			using difference_type = std::ptrdiff_t;
+			using iterator_category = std::bidirectional_iterator_tag;
+
+			// Iterator constructor
+			iterator() = default;
+
+			// Iterator source
+			auto operator*() -> reference;
+
+			// Iterator traversal
+			auto operator++() -> iterator&;
+			auto operator++(int) -> iterator;
+			auto operator--() -> iterator&;
+			auto operator--(int) -> iterator;
+
+			// Iterator comparison
+			auto operator==(iterator const& other) -> bool;
+
+		 private:
+			// explicit iterator(unspecified);
+			friend class Graph<N, E>;
+		};
+
 		// Your member functions go here
 		// Constructors
 		Graph() noexcept = default; // Default constructor
