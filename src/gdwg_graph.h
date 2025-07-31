@@ -30,6 +30,7 @@ namespace gdwg {
 		virtual auto get_weight() const -> std::optional<E> = 0;
 		virtual auto get_nodes() const -> std::pair<N, N> = 0;
 		virtual auto operator==(Edge const& other) const -> bool = 0;
+		virtual auto clone() const -> std::unique_ptr<Edge<N, E>> = 0; // create new unique pointer
 
 	 private:
 		// You may need to add data members and member functions
@@ -73,6 +74,10 @@ namespace gdwg {
 			return src_ == other_nodes.first && dst_ == other_nodes.second && weight_ == other_weight.value();
 		}
 
+		auto clone() const -> std::unique_ptr<Edge<N, E>> override {
+			return std::make_unique<WeightedEdge>(*this);
+		}
+
 	 private:
 		N src_;
 		N dst_;
@@ -113,6 +118,10 @@ namespace gdwg {
 
 			const auto other_nodes = other.get_nodes();
 			return src_ == other_nodes.first && dst_ == other_nodes.second;
+		}
+
+		auto clone() const -> std::unique_ptr<Edge<N, E>> override {
+			return std::make_unique<UnweightedEdge>(*this);
 		}
 
 	 private:
@@ -230,6 +239,11 @@ namespace gdwg {
 			}
 			return edges_vec;
 		}
+
+		// [[nodiscard]] auto find(N const& src, N const& dst, std::optional<E> weight = std::nullopt) const -> iterator
+		// {
+
+		// }
 
 	 private:
 		// Adjacency list of graph
