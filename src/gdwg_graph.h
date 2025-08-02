@@ -253,9 +253,15 @@ namespace gdwg {
 
 		[[nodiscard]] auto connections(N const& src) const -> std::vector<N>;
 
-		// Iterator Access
+		// ITERATOR ACCESS
 		[[nodiscard]] auto begin() const -> iterator;
 		[[nodiscard]] auto end() const -> iterator;
+
+		// COMPARISONS
+		[[nodiscard]] auto operator==(Graph const& other) const -> bool;
+
+		// EXTRACTOR
+		// friend auto operator<<(std::ostream& os, Graph const& g) -> std::ostream&;
 
 	 private:
 		// Adjacency list of graph containing only nodes with edges between them
@@ -484,9 +490,9 @@ namespace gdwg {
 		return nodes_vec;
 	}
 
-	// Iterator access
+	// ITERATOR ACCESS
 	template<typename N, typename E>
-	[[nodiscard]] auto Graph<N, E>::begin() const -> iterator {
+	auto Graph<N, E>::begin() const -> iterator {
 		if (adjacency_list_.empty()) {
 			return this->end();
 		}
@@ -498,11 +504,43 @@ namespace gdwg {
 	}
 
 	template<typename N, typename E>
-	[[nodiscard]] auto Graph<N, E>::end() const -> iterator {
+	auto Graph<N, E>::end() const -> iterator {
 		auto outer_it = adjacency_list_.cend();
 		return iterator(this, outer_it, {}, {});
 	}
 
+	// COMPARISONS
+	template<typename N, typename E>
+	auto Graph<N, E>::operator==(Graph const& other) const -> bool {
+		if (this->all_nodes_ != other.all_nodes_) {
+			return false;
+		}
+
+		if (this->adjacency_list_.size() != other.adjacency_list_.size()) {
+			return false;
+		}
+
+		// Perform deep comparison of adjacency lists
+		auto this_src_it = this->adjacency_list_.cbegin();
+		auto other_src_it = other.adjacency_list_.cbegin();
+
+		while (this_src_it != this->adjacency_list_.cend()) {
+			// Compare source nodes
+			if (this_src_it->first != other_src_it->first) {
+				return false;
+			}
+
+			const auto& this_dst_map = this_src_it->second;
+			const auto this_dst_it = this_dst_map->first;
+			const auto& other_dst_map = other_src_it->second;
+			const auto other_dst_it = other_dst_map->first;
+		}
+	}
+
+	// EXTRACTOR
+	// auto operator<<(std::ostream& os, Graph const& g) -> std::ostream&;
+
+	// ITERATORS
 	template<typename N, typename E>
 	auto Graph<N, E>::iterator::operator++() -> iterator& {
 		++edge_it_;
