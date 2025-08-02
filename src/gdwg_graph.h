@@ -102,7 +102,7 @@ namespace gdwg {
 		}
 
 		auto get_weight() const -> std::optional<E> override {
-			return nullptr;
+			return std::nullopt;
 		}
 
 		auto get_nodes() const -> std::pair<N, N> override {
@@ -265,7 +265,6 @@ namespace gdwg {
 			if (g.empty()) {
 				return os;
 			}
-			os << "(";
 			for (const auto& node : g.all_nodes_) {
 				os << node << " (\n";
 				if (g.adjacency_list_.count(node)) {
@@ -278,7 +277,6 @@ namespace gdwg {
 				}
 				os << ")\n";
 			}
-			os << ")";
 			return os;
 		}
 
