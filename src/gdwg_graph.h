@@ -534,11 +534,41 @@ namespace gdwg {
 			const auto this_dst_it = this_dst_map->first;
 			const auto& other_dst_map = other_src_it->second;
 			const auto other_dst_it = other_dst_map->first;
-		}
-	}
 
-	// EXTRACTOR
-	// auto operator<<(std::ostream& os, Graph const& g) -> std::ostream&;
+			while (this_dst_it != this_dst_map.cend()) {
+				// Compare dest nodes
+				if (this_dst_it->first != other_dst_it->first) {
+					return false;
+				}
+
+				// Compare edge sets
+				const auto& this_edge_set = this_dst_it->second;
+				const auto& other_edge_set = other_dst_it->second;
+
+				if (this_edge_set.size() != other_edge_set.size()) {
+					return false;
+				}
+
+				const auto sets_are_equal = std::equal(this_edge_set.cbegin(),
+				                                       this_edge_set.cend(),
+				                                       other_edge_set.cbegin(),
+				                                       [](const auto& this_edge_ptr, const auto& other_edge_ptr) {
+					                                       return *this_edge_ptr == *other_edge_ptr;
+				                                       });
+
+				if (!sets_are_equal) {
+					return false;
+				}
+				// Increment this and other dest nodes
+				++this_dst_it;
+				++other_dst_it;
+			}
+			// Increment this and other source nodes
+			++this_src_it;
+			++other_src_it;
+		}
+		return true;
+	}
 
 	// ITERATORS
 	template<typename N, typename E>
