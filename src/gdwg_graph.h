@@ -229,6 +229,7 @@ namespace gdwg {
 		auto operator=(Graph const& other) -> Graph&; // copy assignment
 
 		// Modifiers
+
 		auto insert_node(N const& value) -> bool {
 			if (adjacency_list_.count(value)) {
 				return false;
@@ -364,7 +365,7 @@ namespace gdwg {
 	template<typename InputIt>
 	Graph<N, E>::Graph(InputIt first, InputIt last) {
 		for (auto it = first; it != last; ++it) {
-			adjacency_list_[*it];
+			all_nodes_.insert(*it);
 		}
 	}
 
@@ -376,24 +377,38 @@ namespace gdwg {
 	// Move constructor
 	template<typename N, typename E>
 	Graph<N, E>::Graph(Graph&& other) noexcept
-	: adjacency_list_{std::move(other.adjacency_list_)} {}
+	: all_nodes_{std::move(other.all_nodes_)}
+	, adjacency_list_{std::move(other.adjacency_list_)} {}
 
 	// Move assignment
 	template<typename N, typename E>
 	auto Graph<N, E>::operator=(Graph&& other) noexcept -> Graph& {
 		if (this != &other) {
+			all_nodes_ = std::move(other.all_nodes_);
 			adjacency_list_ = std::move(other.adjacency_list_);
 		}
 		return *this;
 	}
 
 	// Copy constructor: TODO
+	template<typename N, typename E>
+	Graph<N, E>::Graph(Graph const& other)
+	: all_nodes_{other.all_nodes_} {
+		for (const auto& [src_node, dst_map] : other.adjacency_list_) {
+			for (const auto& [dst_node, edge_set] : dst_map) {
+				for (const auto& edge_ptr : edge_set) {
+					adjacency_list_[src_node][dst_node].insert(edge_ptr->clone());
+				}
+			}
+		}
+	}
 
 	// Copy assignment
 	template<typename N, typename E>
 	auto Graph<N, E>::operator=(Graph const& other) -> Graph& {
 		if (this != &other) {
 			Graph temp{other};
+			std::swap(all_nodes_, temp.all_nodes_);
 			std::swap(adjacency_list_, temp.adjacency_list_);
 		}
 		return *this;
