@@ -445,7 +445,7 @@ namespace gdwg {
 			}
 			// Check if first edge of edge set is unweighted
 			const auto edge_it = edge_set.cbegin();
-			if (!(*edge_it)->get_weight().has_value()) {
+			if (!(*edge_it)->get_weight()) {
 				return iterator(this, src_it, dst_it, edge_it);
 			}
 			else {
@@ -464,11 +464,31 @@ namespace gdwg {
 		}
 	}
 
+	template<typename N, typename E>
+	auto Graph<N, E>::connections(N const& src) const -> std::vector<N> {
+		if (!is_node(src)) {
+			throw std::runtime_error("Cannot call gdwg::Graph<N, E>::connections if src doesn't exist in the graph");
+		}
+
+		auto nodes_vec = std::vector<N>{};
+		const auto src_it = adjacency_list_.find(src);
+
+		if (src_it == adjacency_list_.end()) {
+			return nodes_vec;
+		}
+
+		const auto& dst_map = src_it->second;
+		for (const auto& pair : dst_map) {
+			nodes_vec.push_back(pair.first);
+		}
+		return nodes_vec;
+	}
+
 	// Iterator access
 	template<typename N, typename E>
 	[[nodiscard]] auto Graph<N, E>::begin() const -> iterator {
 		if (adjacency_list_.empty()) {
-			return end();
+			return this->end();
 		}
 
 		auto outer_it = adjacency_list_.cbegin();
