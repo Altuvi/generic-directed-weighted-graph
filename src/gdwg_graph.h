@@ -394,6 +394,38 @@ namespace gdwg {
 		return !edge_set.empty();
 	}
 
+	template<typename N, typename E>
+	auto Graph<N, E>::edges(N const& src, N const& dst) const -> std::vector<std::unique_ptr<Edge<N, E>>> {
+		if (!is_node(src) || !is_node(dst)) {
+			throw std::runtime_error("Cannot call gdwg::Graph<N, E>::edges if src or dst node don't exist in the "
+			                         "graph");
+		}
+		auto edges_vec = std::vector<std::unique_ptr<Edge<N, E>>>{};
+
+		// Find source node
+		const auto src_it = adjacency_list_.find(src);
+
+		// If no outgoing edges from src node, return empty vector
+		if (src_it == adjacency_list_.end()) {
+			return edges_vec;
+		}
+
+		// Find destination node
+		const auto& dst_map = src_it->second;
+		const auto dst_it = dst_map.find(dst);
+
+		// If no edges between src and dst nodes, return empty vector
+		if (dst_it == dst_map.end()) {
+			return edges_vec;
+		}
+
+		const auto& edge_set = dst_it->second;
+		for (const auto& edge_ptr : edge_set) {
+			edges_vec.push_back(edge_ptr->clone());
+		}
+		return edges_vec;
+	}
+
 	// Iterator access
 	template<typename N, typename E>
 	[[nodiscard]] auto Graph<N, E>::begin() const -> iterator {
