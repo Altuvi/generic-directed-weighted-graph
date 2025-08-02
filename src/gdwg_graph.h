@@ -249,10 +249,9 @@ namespace gdwg {
 
 		[[nodiscard]] auto edges(N const& src, N const& dst) const -> std::vector<std::unique_ptr<Edge<N, E>>>;
 
-		// [[nodiscard]] auto find(N const& src, N const& dst, std::optional<E> weight = std::nullopt) const -> iterator
-		// {
+		[[nodiscard]] auto find(N const& src, N const& dst, std::optional<E> weight = std::nullopt) const -> iterator;
 
-		// }
+		[[nodiscard]] auto connections(N const& src) const -> std::vector<N>;
 
 		// Iterator Access
 		[[nodiscard]] auto begin() const -> iterator;
@@ -424,6 +423,45 @@ namespace gdwg {
 			edges_vec.push_back(edge_ptr->clone());
 		}
 		return edges_vec;
+	}
+
+	template<typename N, typename E>
+	auto Graph<N, E>::find(N const& src, N const& dst, std::optional<E> weight) const -> iterator {
+		const auto src_it = adjacency_list_.find(src);
+		if (src_it == adjacency_list_.end()) {
+			return this->end();
+		}
+
+		const auto& dst_map = src_it->second;
+		const auto dst_it = dst_map.find(dst);
+		if (dst_it = dst_map.end()) {
+			return this->end();
+		}
+
+		const auto& edge_set = dst_it->second;
+		if (!weight.has_value()) {
+			if (edge_set.empty()) {
+				return this->end();
+			}
+			// Check if first edge of edge set is unweighted
+			const auto edge_it = edge_set.cbegin();
+			if (!(*edge_it)->get_weight().has_value()) {
+				return iterator(this, src_it, dst_it, edge_it);
+			}
+			else {
+				return this->end();
+			}
+		}
+		else {
+			// Create temp edge object to find edge in set
+			auto probe = std::make_unique<WeightedEdge<N, E>>(src, dst, *weight);
+			const auto edge_it = edge_set.find(probe);
+
+			if (edge_it != edge_set.end()) {
+				return iterator(this, src_it, dst_it, edge_it);
+			}
+			return this->end();
+		}
 	}
 
 	// Iterator access
