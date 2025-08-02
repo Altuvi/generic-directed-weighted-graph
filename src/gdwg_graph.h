@@ -261,7 +261,26 @@ namespace gdwg {
 		[[nodiscard]] auto operator==(Graph const& other) const -> bool;
 
 		// EXTRACTOR
-		// friend auto operator<<(std::ostream& os, Graph const& g) -> std::ostream&;
+		friend auto operator<<(std::ostream& os, Graph const& g) -> std::ostream& {
+			if (g.empty()) {
+				return os;
+			}
+			os << "(";
+			for (const auto& node : g.all_nodes_) {
+				os << node << " (\n";
+				if (g.adjacency_list_.count(node)) {
+					const auto& dst_map = g.adjacency_list_.at(node);
+					for (const auto& [dst, edge_set] : dst_map) {
+						for (const auto& edge_ptr : edge_set) {
+							os << "  " << edge_ptr->print_edge() << "\n";
+						}
+					}
+				}
+				os << ")\n";
+			}
+			os << ")";
+			return os;
+		}
 
 	 private:
 		// Adjacency list of graph containing only nodes with edges between them
@@ -451,7 +470,7 @@ namespace gdwg {
 			}
 			// Check if first edge of edge set is unweighted
 			const auto edge_it = edge_set.cbegin();
-			if (!(*edge_it)->get_weight()) {
+			if (!(*edge_it)->get_weight().has_value()) {
 				return iterator(this, src_it, dst_it, edge_it);
 			}
 			else {
