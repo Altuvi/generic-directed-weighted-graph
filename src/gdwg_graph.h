@@ -218,7 +218,7 @@ namespace gdwg {
 		};
 
 		// Your member functions go here
-		// Constructors
+		// CONSTRUCTORS
 		Graph() noexcept = default; // Default constructor
 		Graph(std::initializer_list<N> il); // Initializer list constructor
 		template<typename InputIt>
@@ -228,48 +228,11 @@ namespace gdwg {
 		Graph(Graph const& other); // copy constructor
 		auto operator=(Graph const& other) -> Graph&; // copy assignment
 
-		// Modifiers
+		// MODIFIERS
+		auto insert_node(N const& value) -> bool;
+		auto insert_edge(N const& src, N const& dst, std::optional<E> weight = std::nullopt) -> bool;
 
-		auto insert_node(N const& value) -> bool {
-			if (adjacency_list_.count(value)) {
-				return false;
-			}
-			// Node doesn't exist so default create one
-			adjacency_list_[value];
-			return true;
-		}
-
-		auto insert_edge(N const& src, N const& dst, std::optional<E> weight = std::nullopt) -> bool {
-			if (!is_node(src) || !is_node(dst)) {
-				throw std::runtime_error("Cannot call gdwg::Graph<N, E>::insert_edge when either src or dst node does "
-				                         "not exist");
-			}
-
-			auto new_edge = std::unique_ptr<Edge<N, E>>{};
-			if (weight.has_value()) {
-				new_edge = std::make_unique<WeightedEdge<N, E>>(src, dst, *weight);
-			}
-			else {
-				new_edge = std::make_unique<UnweightedEdge<N, E>>(src, dst);
-			}
-
-			// insert() returns pair of iterator to inserted element and bool if insertion took place
-			const auto [iter, was_inserted] = adjacency_list_[src][dst].insert(std::move(new_edge));
-
-			return was_inserted;
-		}
-
-		// auto replace_node(N const& old_data, N const& new_data) -> bool {
-		// 	if !(is_node(old_data)) {
-		// 		throw std::runtime_error("Cannot call gdwg::Graph<N, E>::replace_node on a node that doesn't exist");
-		// 	}
-
-		// 	// Replace node by:
-		// 	// 1. Collect all affected edges
-
-		// }
-
-		// Accessors
+		// ACCESSORS
 		[[nodiscard]] auto is_node(N const& value) const -> bool {
 			return all_nodes_.count(value);
 		}
@@ -413,6 +376,48 @@ namespace gdwg {
 		}
 		return *this;
 	}
+
+	// MODIFIERS:
+	template<typename N, typename E>
+	auto Graph<N, E>::insert_node(N const& value) -> bool {
+		if (all_nodes_.count(value)) {
+			return false;
+		}
+		// Node doesn't exist so default create one
+		all_nodes_.insert(value);
+		return true;
+	}
+
+	template<typename N, typename E>
+	auto Graph<N, E>::insert_edge(N const& src, N const& dst, std::optional<E> weight) -> bool {
+		if (!is_node(src) || !is_node(dst)) {
+			throw std::runtime_error("Cannot call gdwg::Graph<N, E>::insert_edge when either src or dst node does "
+			                         "not exist");
+		}
+
+		auto new_edge = std::unique_ptr<Edge<N, E>>{};
+		if (weight.has_value()) {
+			new_edge = std::make_unique<WeightedEdge<N, E>>(src, dst, *weight);
+		}
+		else {
+			new_edge = std::make_unique<UnweightedEdge<N, E>>(src, dst);
+		}
+
+		// insert() returns pair of iterator to inserted element and bool if insertion took place
+		const auto [iter, was_inserted] = adjacency_list_[src][dst].insert(std::move(new_edge));
+
+		return was_inserted;
+	}
+
+	// auto replace_node(N const& old_data, N const& new_data) -> bool {
+	// 	if !(is_node(old_data)) {
+	// 		throw std::runtime_error("Cannot call gdwg::Graph<N, E>::replace_node on a node that doesn't exist");
+	// 	}
+
+	// 	// Replace node by:
+	// 	// 1. Collect all affected edges
+
+	// }
 
 	// Iterator access
 	template<typename N, typename E>
