@@ -398,6 +398,24 @@ namespace gdwg {
 	}
 
 	template<typename N, typename E>
+	auto Graph<N, E>::erase_node(N const& value) -> bool {
+		if (!is_node(value)) {
+			return false;
+		}
+
+		all_nodes_.erase(value);
+		// Check if node has edges
+		// Erase if source node
+		adjacency_list_.erase(value);
+
+		// Erase if dest node
+		for (auto& [src, dst_map] : adjacency_list_) {
+			dst_map.erase(value);
+		}
+		return true;
+	}
+
+	template<typename N, typename E>
 	auto Graph<N, E>::erase_edge(N const& src, N const& dst, std::optional<E> weight) -> bool {
 		if (!is_node(src) || !is_node(dst)) {
 			throw std::runtime_error("Cannot call gdwg::Graph<N, E>::erase_edge on src or dst if they don't exist in "
@@ -426,6 +444,7 @@ namespace gdwg {
 			}
 		}
 
+		// Edge found
 		if (edge_to_erase_it != edge_set.end()) {
 			edge_set.erase(edge_to_erase_it);
 
