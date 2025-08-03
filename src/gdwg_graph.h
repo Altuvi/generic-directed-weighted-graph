@@ -464,9 +464,42 @@ namespace gdwg {
 	}
 
 	template<typename N, typename E>
+	auto Graph<N, E>::erase_edge(iterator i) -> iterator {
+		// Check iterator points to valid edge
+		if (i == this->end()) {
+			return this->end();
+		}
+
+		const auto edge_data = *i; // get edge data
+		// Create copy of i and increment it
+		auto next_it = i;
+		++next_it;
+
+		this->erase_edge(edge_data.from, edge_data.to, edge_data.weight);
+		return next_it;
+	}
+
+	template<typename N, typename E>
+	auto Graph<N, E>::erase_edge(iterator i, iterator s) -> iterator {
+		// Create temp vector to store data of edges to be erased
+		auto edges_to_erase = std::vector<typename iterator::value_type>{};
+
+		// Loop through range and push data to vector
+		for (auto it = i; it != s; ++i) {
+			edges_to_erase.push_back(*it);
+		}
+
+		// Loop through vector and call erase edge function
+		for (const auto& edge_data : edges_to_erase) {
+			this->erase_edge(edge_data.from, edge_data.to, edge_data.weight);
+		}
+		return s;
+	}
+
+	template<typename N, typename E>
 	auto Graph<N, E>::clear() noexcept -> void {
 		all_nodes_.clear();
-		// TODO: Do deep clear of adjacency list
+		adjacency_list_.clear();
 	}
 
 	// ACCESSORS:
