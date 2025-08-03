@@ -398,6 +398,53 @@ namespace gdwg {
 	}
 
 	template<typename N, typename E>
+	auto Graph<N, E>::erase_edge(N const& src, N const& dst, std::optional<E> weight) -> bool {
+		if (!is_node(src) || !is_node(dst)) {
+			throw std::runtime_error("Cannot call gdwg::Graph<N, E>::erase_edge on src or dst if they don't exist in "
+			                         "the graph");
+		}
+
+		auto src_it = adjacency_list_.find(src);
+		if (src_it->first == adjacency_list_.end()) {
+			return false;
+		}
+
+		auto& dst_map = src_it->second;
+		auto dst_it = dst_map.find(dst);
+		if (dst_it->first == dst_map.end()) {
+			return false;
+		}
+
+		auto& edge_set = dst_it->second;
+		auto edge_to_erase_it = edge_set.end(); // Default to not found
+
+		// Find specified edge
+		for (auto it = edge_set.begin(); it != edge_set.end(); ++it) {
+			if ((*it)->get_weight() == weight) {
+				edge_to_erase_it = it;
+				break;
+			}
+		}
+
+		if (edge_to_erase_it != edge_set.end()) {
+			edge_set.erase(edge_to_erase_it);
+
+			// Clean up if edge set becomes empty
+			if (edge_set.empty()) {
+				dst_map.erase(dst_it);
+			}
+			// Clean up if dst map becomes empty
+			if (dst_map.empty()) {
+				adjacency_list_.erase(src_it);
+			}
+
+			return true;
+		}
+
+		return false; // Edge not found
+	}
+
+	template<typename N, typename E>
 	auto Graph<N, E>::clear() noexcept -> void {
 		all_nodes_.clear();
 		// TODO: Do deep clear of adjacency list
