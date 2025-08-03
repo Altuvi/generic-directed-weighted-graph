@@ -489,13 +489,13 @@ namespace gdwg {
 		}
 
 		auto src_it = adjacency_list_.find(src);
-		if (src_it->first == adjacency_list_.end()) {
+		if (src_it == adjacency_list_.end()) {
 			return false;
 		}
 
 		auto& dst_map = src_it->second;
 		auto dst_it = dst_map.find(dst);
-		if (dst_it->first == dst_map.end()) {
+		if (dst_it == dst_map.end()) {
 			return false;
 		}
 
@@ -551,7 +551,7 @@ namespace gdwg {
 		auto edges_to_erase = std::vector<typename iterator::value_type>{};
 
 		// Loop through range and push data to vector
-		for (auto it = i; it != s; ++i) {
+		for (auto it = i; it != s; ++it) {
 			edges_to_erase.push_back(*it);
 		}
 
@@ -638,7 +638,7 @@ namespace gdwg {
 
 		const auto& dst_map = src_it->second;
 		const auto dst_it = dst_map.find(dst);
-		if (dst_it = dst_map.end()) {
+		if (dst_it == dst_map.end()) {
 			return this->end();
 		}
 
@@ -729,9 +729,9 @@ namespace gdwg {
 			}
 
 			const auto& this_dst_map = this_src_it->second;
-			const auto this_dst_it = this_dst_map->first;
+			const auto this_dst_it = this_dst_map.cbegin();
 			const auto& other_dst_map = other_src_it->second;
-			const auto other_dst_it = other_dst_map->first;
+			const auto other_dst_it = other_dst_map.cbegin();
 
 			while (this_dst_it != this_dst_map.cend()) {
 				// Compare dest nodes
@@ -804,7 +804,7 @@ namespace gdwg {
 	template<typename N, typename E>
 	auto Graph<N, E>::iterator::operator--() -> iterator& {
 		// Decrementing end() iter
-		if (outer_it_ = parent_graph_->adjacency_list_.cend()) {
+		if (outer_it_ == parent_graph_->adjacency_list_.cend()) {
 			outer_it_ = std::prev(parent_graph_->adjacency_list_.cend());
 			inner_it_ = std::prev(outer_it_->second.cend());
 			edge_it_ = std::prev(inner_it_->second.cend());
