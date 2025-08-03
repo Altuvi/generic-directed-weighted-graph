@@ -425,6 +425,45 @@ namespace gdwg {
 	}
 
 	template<typename N, typename E>
+	auto Graph<N, E>::merge_replace_node(N const& old_data, N const& new_data) -> void {
+		if (!is_node(old_data) || !is_node(new_data)) {
+			throw std::runtime_error("Cannot call gdwg::Graph<N, E>::merge_replace_node on old or new data if they "
+			                         "don't exist in the graph");
+		}
+
+		if (old_data == new_data) {
+			return;
+		}
+
+		this->all_nodes_.erase(old_data);
+
+		// Create snapshot of adjacency list
+		auto edges_to_rebuild = std::vector<std::tuple<N, N, std::optional<E>>>{};
+		for (const auto& edge_data : *this) {
+			edges_to_rebuild.emplace_back(edge_data.from, edge_data.to, edge_data.weight);
+		}
+
+		// Update edge data in snapshot vector
+		for (auto& [from, to, weight] : edges_to_rebuild) {
+			if (from == old_data) {
+				from = new_data;
+			}
+			if (to == old_data) {
+				to = new_data;
+			}
+		}
+
+		// Clear old adjacency list
+		this->adjacency_list_.clear();
+
+		// Rebuild new adjacency list
+		for (const auto& [from, to, weight] : edges_to_rebuild) {
+			// Already handles duplicates due to set data structure
+			this->insert_edge(from, to, weight);
+		}
+	}
+
+	template<typename N, typename E>
 	auto Graph<N, E>::erase_node(N const& value) -> bool {
 		if (!is_node(value)) {
 			return false;
