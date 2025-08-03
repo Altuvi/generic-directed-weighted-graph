@@ -231,6 +231,13 @@ namespace gdwg {
 		// MODIFIERS
 		auto insert_node(N const& value) -> bool;
 		auto insert_edge(N const& src, N const& dst, std::optional<E> weight = std::nullopt) -> bool;
+		auto replace_node(N const& old_data, N const& new_data) -> bool;
+		auto merge_replace_node(N const& old_data, N const& new_data) -> void;
+		auto erase_node(N const& value) -> bool;
+		auto erase_edge(N const& src, N const& dst, std::optional<E> weight = std::nullopt) -> bool;
+		auto erase_edge(iterator i) -> iterator;
+		auto erase_edge(iterator i, iterator s) -> iterator;
+		auto clear() noexcept -> void;
 
 		// ACCESSORS
 		[[nodiscard]] auto is_node(N const& value) const -> bool {
@@ -377,15 +384,24 @@ namespace gdwg {
 		return was_inserted;
 	}
 
-	// auto replace_node(N const& old_data, N const& new_data) -> bool {
-	// 	if !(is_node(old_data)) {
-	// 		throw std::runtime_error("Cannot call gdwg::Graph<N, E>::replace_node on a node that doesn't exist");
-	// 	}
+	template<typename N, typename E>
+	auto Graph<N, E>::replace_node(N const& old_data, N const& new_data) -> bool {
+		if (!is_node(old_data)) {
+			throw std::runtime_error("Cannot call gdwg::Graph<N, E>::replace_node on a node that doesn't exist");
+		}
 
-	// 	// Replace node by:
-	// 	// 1. Collect all affected edges
+		// Check new data already exists
+		if (is_node(new_data)) {
+			return false;
+		}
+		// TODO: Implement replacement
+	}
 
-	// }
+	template<typename N, typename E>
+	auto Graph<N, E>::clear() noexcept -> void {
+		all_nodes_.clear();
+		// TODO: Do deep clear of adjacency list
+	}
 
 	// ACCESSORS:
 	template<typename N, typename E>
