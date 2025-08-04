@@ -729,9 +729,9 @@ namespace gdwg {
 			}
 
 			const auto& this_dst_map = this_src_it->second;
-			const auto this_dst_it = this_dst_map.cbegin();
+			auto this_dst_it = this_dst_map.cbegin();
 			const auto& other_dst_map = other_src_it->second;
-			const auto other_dst_it = other_dst_map.cbegin();
+			auto other_dst_it = other_dst_map.cbegin();
 
 			while (this_dst_it != this_dst_map.cend()) {
 				// Compare dest nodes

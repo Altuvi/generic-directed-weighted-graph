@@ -96,4 +96,44 @@ TEST_CASE("Constructors") {
 		auto g2 = Graph{"A", "B", "A"};
 		CHECK(g2.nodes().size() == 2);
 	}
+
+	SECTION("Iterator-range constructor") {
+		auto v = std::vector<std::string>{"X", "Y", "Z"};
+		auto g = Graph(v.begin(), v.end());
+
+		CHECK(g.is_node("X"));
+		CHECK(g.is_node("Y"));
+		CHECK(g.is_node("Z"));
+		CHECK(!g.is_node("A"));
+		CHECK(g.nodes().size() == 3);
+	}
+
+	SECTION("Copy constructor") {
+		auto g_source = Graph{};
+		g_source.insert_node("A");
+		g_source.insert_node("B");
+		g_source.insert_node("C");
+		g_source.insert_edge("A", "B", 1);
+		g_source.insert_edge("B", "C", 2);
+
+		// Create copy
+		auto g_copy = Graph(g_source);
+
+		CHECK(g_copy == g_source);
+
+		// Check graphs are independent
+		g_source.erase_edge("A", "B", 1);
+		g_source.insert_node("D");
+
+		// Copy should not have changed
+		CHECK(g_copy.is_connected("A", "B"));
+		CHECK(!g_copy.is_node("D"));
+		CHECK(g_copy != g_source);
+
+		// Check copying an empty graph
+		auto g_empty = Graph{};
+		auto g_empty_copy = Graph(g_empty);
+		CHECK(g_empty_copy.empty());
+		CHECK(g_empty_copy == g_empty);
+	}
 }
