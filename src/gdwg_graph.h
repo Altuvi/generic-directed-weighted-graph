@@ -183,7 +183,7 @@ namespace gdwg {
 			auto operator--(int) -> iterator;
 
 			// Iterator comparison
-			auto operator==(iterator const& other) -> bool {
+			auto operator==(iterator const& other) const -> bool {
 				return {outer_it_ == other.outer_it_ && inner_it_ == other.inner_it_ && edge_it_ == other.edge_it_};
 			}
 

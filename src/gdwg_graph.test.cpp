@@ -3,10 +3,6 @@
 #include <catch2/catch.hpp>
 
 TEST_CASE("basic test") {
-	// These are commented out right now
-	//  because withour your implementation
-	//  it will not compile. Uncomment them
-	//  once you've done the work
 	auto g = gdwg::Graph<int, std::string>{};
 	auto n = 5;
 	g.insert_node(n);
@@ -74,4 +70,30 @@ TEST_CASE("Graph Extractor function") {
 )
 )");
 	CHECK(out.str() == expected_output);
+}
+
+TEST_CASE("Constructors") {
+	using Graph = gdwg::Graph<std::string, int>;
+
+	SECTION("Default constructor") {
+		auto g = Graph{};
+
+		CHECK(g.empty());
+		CHECK(g.nodes().empty());
+		CHECK(g.begin() == g.end());
+	}
+
+	SECTION("Initializer list constructor") {
+		auto g1 = Graph{"A", "B", "C"};
+
+		CHECK(g1.is_node("A"));
+		CHECK(g1.is_node("B"));
+		CHECK(g1.is_node("C"));
+		CHECK(!g1.is_node("D"));
+		CHECK(g1.nodes().size() == 3);
+
+		// Test with duplicates in list
+		auto g2 = Graph{"A", "B", "A"};
+		CHECK(g2.nodes().size() == 2);
+	}
 }
