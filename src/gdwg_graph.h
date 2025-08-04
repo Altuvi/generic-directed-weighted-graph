@@ -474,8 +474,17 @@ namespace gdwg {
 		adjacency_list_.erase(value);
 
 		// Erase if dest node
-		for (auto& [src, dst_map] : adjacency_list_) {
+		for (auto outer_it = adjacency_list_.begin(); outer_it != adjacency_list_.end();) {
+			auto& dst_map = outer_it->second();
 			dst_map.erase(value);
+
+			// Cleanup if map becomes empty
+			if (dst_map.empty()) {
+				outer_it = adjacency_list_.erase(outer_it);
+			}
+			else {
+				++outer_it;
+			}
 		}
 		return true;
 	}
@@ -509,23 +518,24 @@ namespace gdwg {
 			}
 		}
 
-		// Edge found
-		if (edge_to_erase_it != edge_set.end()) {
-			edge_set.erase(edge_to_erase_it);
-
-			// Clean up if edge set becomes empty
-			if (edge_set.empty()) {
-				dst_map.erase(dst_it);
-			}
-			// Clean up if dst map becomes empty
-			if (dst_map.empty()) {
-				adjacency_list_.erase(src_it);
-			}
-
-			return true;
+		// Edge not found
+		if (edge_to_erase_it == edge_set.end()) {
+			return false;
 		}
 
-		return false; // Edge not found
+		// Edge found
+		edge_set.erase(edge_to_erase_it);
+
+		// Clean up if edge set becomes empty
+		if (edge_set.empty()) {
+			dst_map.erase(dst_it);
+		}
+		// Clean up if dst map becomes empty
+		if (dst_map.empty()) {
+			adjacency_list_.erase(src_it);
+		}
+
+		return true;
 	}
 
 	template<typename N, typename E>
