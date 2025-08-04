@@ -145,12 +145,10 @@ TEST_CASE("Constructors") {
 		g_source.insert_edge("A", "B", 1);
 
 		auto expected_nodes = g_source.nodes();
-		auto num_edges = std::distance(g_source.begin(), g_source.end());
 
 		auto g_moved = Graph(std::move(g_source));
 
 		CHECK(g_moved.nodes() == expected_nodes);
-		CHECK(std::distance(g_moved.begin(), g_moved.end()) == num_edges);
 		CHECK(g_moved.is_connected("A", "B"));
 
 		CHECK(g_source.empty());

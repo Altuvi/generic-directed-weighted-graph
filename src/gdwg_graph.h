@@ -475,7 +475,7 @@ namespace gdwg {
 
 		// Erase if dest node
 		for (auto outer_it = adjacency_list_.begin(); outer_it != adjacency_list_.end();) {
-			auto& dst_map = outer_it->second();
+			auto& dst_map = outer_it->second;
 			dst_map.erase(value);
 
 			// Cleanup if map becomes empty
@@ -738,8 +738,12 @@ namespace gdwg {
 			}
 
 			const auto& this_dst_map = this_src_it->second;
-			auto this_dst_it = this_dst_map.cbegin();
 			const auto& other_dst_map = other_src_it->second;
+			if (this_dst_map.size() != other_dst_map.size()) {
+				return false;
+			}
+
+			auto this_dst_it = this_dst_map.cbegin();
 			auto other_dst_it = other_dst_map.cbegin();
 
 			while (this_dst_it != this_dst_map.cend()) {
@@ -756,7 +760,7 @@ namespace gdwg {
 					return false;
 				}
 
-				const auto sets_are_equal = std::equal(this_edge_set.cbegin(),
+				bool const sets_are_equal = std::equal(this_edge_set.cbegin(),
 				                                       this_edge_set.cend(),
 				                                       other_edge_set.cbegin(),
 				                                       [](const auto& this_edge_ptr, const auto& other_edge_ptr) {
