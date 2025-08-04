@@ -293,9 +293,8 @@ namespace gdwg {
 		using EdgeSet = std::set<std::unique_ptr<Edge<N, E>>, EdgeComparator<N, E>>;
 		using NodeMap = std::map<N, EdgeSet>;
 
-		std::map<N, NodeMap> adjacency_list_;
-
 		std::set<N> all_nodes_;
+		std::map<N, NodeMap> adjacency_list_;
 	};
 
 	// Constructor using iterator
