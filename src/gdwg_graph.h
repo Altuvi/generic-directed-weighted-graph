@@ -804,6 +804,8 @@ namespace gdwg {
 			return *this;
 		}
 
+		inner_it_ = {};
+		edge_it_ = {};
 		return *this; // end()
 	}
 
@@ -830,6 +832,7 @@ namespace gdwg {
 			return *this;
 		}
 
+		// Iter now at start of edge set
 		// Point to previous dst node and last edge
 		if (inner_it_ != outer_it_->second.cbegin()) {
 			--inner_it_;
@@ -837,6 +840,8 @@ namespace gdwg {
 			return *this;
 		}
 
+		// Inner iter now at start of dest map
+		// Point to previous src node, thus last dest node and last edge
 		if (outer_it_ != parent_graph_->adjacency_list_.cbegin()) {
 			--outer_it_;
 			inner_it_ = std::prev(outer_it_->second.cend());
@@ -844,6 +849,8 @@ namespace gdwg {
 			return *this;
 		}
 
+		// Should point to start of graph if reached here
+		// Decrementing would be undefined behaviour
 		return *this;
 	}
 

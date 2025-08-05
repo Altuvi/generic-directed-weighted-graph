@@ -25,9 +25,12 @@ auto main() -> int {
 
 	std::cout << g << "\n";
 
-	auto g2 = gdwg::Graph<std::string, int>(g);
+	auto num_edges = std::distance(g.begin(), g.end());
+	std::cout << "Num edges: " << num_edges << "\n";
 
-	std::cout << g2 << "\n";
+	auto g2 = gdwg::Graph<std::string, int>(std::move(g));
+
+	std::cout << "Moved graph:\n" << g2 << "\n";
 
 	// This is a structured binding.
 	// https://en.cppreference.com/w/cpp/language/structured_binding
