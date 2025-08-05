@@ -187,4 +187,25 @@ TEST_CASE("Constructors") {
 		CHECK(g_self.is_node("3"));
 		CHECK(g_self.is_connected("1", "3"));
 	}
+
+	SECTION("Move Assignment") {
+		auto g1 = Graph{"A", "B"};
+		g1.insert_edge("A", "B");
+		auto g1_nodes = g1.nodes();
+
+		auto g2 = Graph{"ok"};
+
+		g2 = std::move(g1);
+
+		CHECK(g2.nodes() == g1_nodes);
+		CHECK(g2.is_connected("A", "B"));
+
+		CHECK(g1.empty());
+
+		// Check self-assignment
+		auto g_self = Graph{"hello"};
+		g_self.insert_edge("hello", "hello", 1);
+		g_self = std::move(g_self);
+		CHECK(g_self.is_connected("hello", "hello"));
+	}
 }
