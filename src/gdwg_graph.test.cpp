@@ -156,4 +156,35 @@ TEST_CASE("Constructors") {
 		CHECK(g_source.empty());
 		CHECK(g_source.nodes().empty());
 	}
+
+	SECTION("Copy Assignment") {
+		auto g1 = Graph{};
+		g1.insert_node("A");
+		g1.insert_node("B");
+		g1.insert_node("C");
+		g1.insert_edge("A", "B");
+		g1.insert_edge("A", "C", 1);
+
+		auto g2 = Graph{};
+		g2.insert_node("x");
+		g2.insert_node("y");
+		g2.insert_edge("x", "y", 5);
+
+		g2 = g1;
+		CHECK(g2 == g1);
+
+		// Check for independence
+		g1.insert_node("D");
+		CHECK(!g2.is_node("D"));
+		CHECK(g2 != g1);
+
+		// Check self assignment
+		auto g_self = Graph{"1", "2", "3"};
+		g_self.insert_edge("1", "3", 2);
+		g_self = g_self;
+		CHECK(g_self.is_node("1"));
+		CHECK(g_self.is_node("2"));
+		CHECK(g_self.is_node("3"));
+		CHECK(g_self.is_connected("1", "3"));
+	}
 }
