@@ -233,7 +233,6 @@ TEST_CASE("Edge Class Hierarchy") {
 		auto diff_weight = W_Edge{"A", "B", 20};
 		auto diff_src = W_Edge{"X", "B", 10};
 		auto diff_dst = W_Edge{"A", "Y", 10};
-		auto uw_edge = UW_Edge{"A", "B"};
 
 		CHECK(edge == same_edge);
 		CHECK_FALSE(edge == diff_weight);
@@ -243,5 +242,24 @@ TEST_CASE("Edge Class Hierarchy") {
 
 	SECTION("UnweightedEdge") {
 		auto edge = UW_Edge{"A", "C"};
+
+		// print_edge() formatting
+		CHECK(edge.print_edge() == "A -> C | U");
+
+		// get_weight()
+		CHECK_FALSE(edge.is_weighted());
+		CHECK_FALSE(edge.get_weight().has_value());
+
+		// get_nodes()
+		CHECK(edge.get_nodes() == std::make_pair(std::string{"A"}, std::string{"C"}));
+
+		// equality operator
+		auto same_edge = UW_Edge{"A", "C"};
+		auto diff_src = UW_Edge{"X", "B"};
+		auto diff_dst = UW_Edge{"A", "Y"};
+
+		CHECK(edge == same_edge);
+		CHECK_FALSE(edge == diff_src);
+		CHECK_FALSE(edge == diff_dst);
 	}
 }
