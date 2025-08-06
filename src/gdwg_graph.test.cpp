@@ -209,3 +209,39 @@ TEST_CASE("Constructors") {
 		CHECK(g_self.is_connected("hello", "hello"));
 	}
 }
+
+TEST_CASE("Edge Class Hierarchy") {
+	using W_Edge = gdwg::WeightedEdge<std::string, int>;
+	using UW_Edge = gdwg::UnweightedEdge<std::string, int>;
+
+	SECTION("WeightedEdge") {
+		auto edge = W_Edge{"A", "B", 10};
+
+		// print_edge() formatting
+		CHECK(edge.print_edge() == "A -> B | W | 10");
+
+		// get_weight()
+		CHECK(edge.is_weighted());
+		CHECK(edge.get_weight().has_value());
+		CHECK(edge.get_weight().value() == 10);
+
+		// get_nodes()
+		CHECK(edge.get_nodes() == std::make_pair(std::string{"A"}, std::string{"B"}));
+
+		// equality operator
+		auto same_edge = W_Edge{"A", "B", 10};
+		auto diff_weight = W_Edge{"A", "B", 20};
+		auto diff_src = W_Edge{"X", "B", 10};
+		auto diff_dst = W_Edge{"A", "Y", 10};
+		auto uw_edge = UW_Edge{"A", "B"};
+
+		CHECK(edge == same_edge);
+		CHECK_FALSE(edge == diff_weight);
+		CHECK_FALSE(edge == diff_src);
+		CHECK_FALSE(edge == diff_dst);
+	}
+
+	SECTION("UnweightedEdge") {
+		auto edge = UW_Edge{"A", "C"};
+	}
+}
