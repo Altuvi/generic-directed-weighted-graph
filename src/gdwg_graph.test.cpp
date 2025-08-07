@@ -263,3 +263,53 @@ TEST_CASE("Edge Class Hierarchy") {
 		CHECK_FALSE(edge == diff_dst);
 	}
 }
+
+// Helper function to create standard populated graph
+auto create_populated_graph() -> gdwg::Graph<std::string, int> {
+	auto g = gdwg::Graph<std::string, int>{};
+	g.insert_node("A");
+	g.insert_node("B");
+	g.insert_node("C");
+	g.insert_node("D");
+
+	g.insert_edge("A", "B", 5);
+	g.insert_edge("A", "B", 2);
+	g.insert_edge("A", "C", 10);
+	g.insert_edge("A", "A", 1);
+	g.insert_edge("B", "C", 15);
+	g.insert_edge("A", "B");
+	return g;
+}
+
+TEST_CASE("Graph Accessors") {
+	auto empty_graph = gdwg::Graph<std::string, int>{};
+	const auto populated_graph = create_populated_graph();
+
+	SECTION("is_node()") {
+		const auto& g = populated_graph;
+		CHECK(g.is_node("A"));
+		CHECK(g.is_node("B"));
+		CHECK(g.is_node("C"));
+		CHECK_FALSE(g.is_node("E"));
+	}
+
+	SECTION("empty()") {
+		CHECK(empty_graph.empty());
+		CHECK_FALSE(populated_graph.empty());
+	}
+
+	SECTION("is_connected()") {
+		const auto& g = populated_graph;
+
+		// Check existing connections
+		CHECK(g.is_connected("A", "B"));
+		CHECK(g.is_connected("A", "C"));
+		CHECK(g.is_connected("B", "C"));
+		CHECK(g.is_connected("A", "A")); // Check self loop
+
+		// Check a non-existent connection between existing nodes
+		CHECK_FALSE(g.is_connected("A", "D"));
+		CHECK_FALSE(g.is_connected("C", "A")); // Check direction
+		CHECK_FALSE(g.is_connected("B", "A"));
+	}
+}
