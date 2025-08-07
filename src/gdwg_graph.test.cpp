@@ -448,4 +448,18 @@ TEST_CASE("Graph Iterator Access, Comparisons and Extractor") {
 		// Check for number of edges in graph using iterators
 		CHECK(std::distance(g.begin(), g.end()) == 10);
 	}
+
+	SECTION("operator==") {
+		auto g1 = create_spec_graph();
+		auto g2 = create_spec_graph();
+
+		CHECK(g1 == g2);
+
+		g2.insert_node(999);
+		REQUIRE_FALSE(g1 == g2);
+
+		auto g3 = create_spec_graph();
+		g3.insert_edge(31, 1, 1);
+		REQUIRE_FALSE(g1 == g3);
+	}
 }
