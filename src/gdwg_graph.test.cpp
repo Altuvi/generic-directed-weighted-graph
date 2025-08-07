@@ -536,4 +536,20 @@ TEST_CASE("Iterator class") {
 		CHECK((*original_it).from == 1); // original should still be 1->12 | 9
 		CHECK((*original_it).to == 12);
 	}
+
+	SECTION("Iterator traversal at begin() and end()") {
+		auto last_it = --g.end(); // 21 -> 31 | 14
+
+		CHECK((*last_it).from == 21);
+		CHECK((*last_it).to == 31);
+		CHECK((*last_it).weight.value() == 14);
+
+		++last_it;
+		CHECK(last_it == g.end());
+
+		auto it = ++g.begin();
+		CHECK_FALSE(it == g.begin());
+		--it;
+		CHECK(it == g.begin());
+	}
 }
