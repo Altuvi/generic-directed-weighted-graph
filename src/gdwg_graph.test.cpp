@@ -463,3 +463,47 @@ TEST_CASE("Graph Iterator Access, Comparisons and Extractor") {
 		REQUIRE_FALSE(g1 == g3);
 	}
 }
+
+TEST_CASE("Iterator class") {
+	using Graph = gdwg::Graph<int, int>;
+	using Iterator = Graph::iterator;
+
+	SECTION("Default constructor") {
+		auto it1 = Iterator{};
+		auto it2 = Iterator{};
+		CHECK(it1 == it2);
+	}
+
+	auto g = create_spec_graph();
+
+	SECTION("Dereferencing (operator*)") {
+		auto it = g.begin();
+		const auto& edge_data = *it;
+
+		REQUIRE(edge_data.from == 1);
+		REQUIRE(edge_data.to == 7);
+		REQUIRE(edge_data.weight.has_value());
+		REQUIRE(edge_data.weight.value() == 4);
+	}
+
+	SECTION("Equality and Inequality (operator==)") {
+		auto it1 = g.begin();
+		auto it2 = g.begin();
+		auto it3 = ++g.begin();
+
+		REQUIRE(it1 == it2);
+		REQUIRE_FALSE(it1 == it3);
+		REQUIRE_FALSE(it1 == g.end());
+	}
+
+	SECTION("Pre-increment (operator++)") {
+		auto it = g.begin(); // Points to 1->7 | 4
+
+		auto& ref_it = ++it; // Now points to 1->12 | 9
+
+		REQUIRE(it == ref_it); // They must refer to the same object
+		REQUIRE((*it).from == 1);
+		REQUIRE((*it).to == 12);
+		REQUIRE((*it).weight.value() == 9);
+	}
+}
