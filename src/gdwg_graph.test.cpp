@@ -311,5 +311,43 @@ TEST_CASE("Graph Accessors") {
 		CHECK_FALSE(g.is_connected("A", "D"));
 		CHECK_FALSE(g.is_connected("C", "A")); // Check direction
 		CHECK_FALSE(g.is_connected("B", "A"));
+
+		// Check throwing if node doesn't exist
+		CHECK_THROWS_WITH(g.is_connected("A", "E"),
+		                  "Cannot call gdwg::Graph<N, E>::is_connected if src or dst node don't exist in the graph");
+		CHECK_THROWS_WITH(g.is_connected("E", "A"),
+		                  "Cannot call gdwg::Graph<N, E>::is_connected if src or dst node don't exist in the graph");
+	}
+
+	SECTION("nodes()") {
+		CHECK(empty_graph.nodes().empty());
+
+		const auto& g = populated_graph;
+		auto expected_nodes = std::vector<std::string>{"A", "B", "C", "D"};
+		CHECK(g.nodes() == expected_nodes);
+	}
+
+	SECTION("edges()") {
+		const auto& g = populated_graph;
+
+		auto a_to_b_edges = g.edges("A", "B");
+		CHECK(a_to_b_edges.size() == 3);
+		// Check for correct order
+		CHECK_FALSE(a_to_b_edges[0]->get_weight().has_value());
+		CHECK(a_to_b_edges[1]->get_weight().value() == 2);
+		CHECK(a_to_b_edges[2]->get_weight().value() == 5);
+
+		auto a_to_c_edges = g.edges("A", "C");
+		CHECK(a_to_c_edges.size() == 1);
+		CHECK(a_to_c_edges[0]->get_weight().value() == 10);
+
+		// Test a non-existent edge case
+		auto a_to_d_edges = g.edges("A", "D");
+		CHECK(a_to_d_edges.empty());
+
+		// Check that it throws for non-existent nodes
+		CHECK_THROWS_WITH(g.edges("A", "E"),
+		                  "Cannot call gdwg::Graph<N, E>::edges if src or dst node don't exist in "
+		                  "the graph");
 	}
 }
