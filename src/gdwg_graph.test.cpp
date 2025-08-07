@@ -587,4 +587,52 @@ TEST_CASE("Graph Modifiers") {
 		CHECK_THROWS_WITH(g.insert_edge(10, 99, "fail"),
 		                  "Cannot call gdwg::Graph<N, E>::insert_edge when either src or dst node does not exist");
 	}
+
+	SECTION("replace_node()") {
+		auto g = Graph{1, 2, 3};
+		g.insert_edge(1, 2, "a");
+		g.insert_edge(3, 1, "b");
+
+		// Check replacement
+		CHECK(g.replace_node(1, 100));
+		CHECK_FALSE(g.is_node(1));
+		CHECK(g.is_node(100));
+
+		// Edges correctly re-routed
+		CHECK(g.is_connected(100, 2));
+		CHECK(g.is_connected(3, 100));
+		CHECK_THROWS_WITH(g.is_connected(1, 2),
+		                  "Cannot call gdwg::Graph<N, E>::is_connected if src or dst node don't exist in the graph");
+
+		// Fail to replace if new_data already exists
+		CHECK_FALSE(g.replace_node(2, 100));
+
+		// Check exception for non-existent old_data
+		CHECK_THROWS_WITH(g.replace_node(99, 999),
+		                  "Cannot call gdwg::Graph<N, E>::replace_node on a node that doesn't exist");
+	}
+
+	SECTION("merge_replace_node()") {
+		auto g = Graph{1, 2, 3, 4};
+		g.insert_edge(1, 2, "w1");
+		g.insert_edge(1, 3, "w2");
+		g.insert_edge(4, 1, "w3");
+		g.insert_edge(2, 3, "w2"); // Duplicate after merge
+
+		g.merge_replace_node(1, 2);
+
+		CHECK_FALSE(g.is_node(1));
+		CHECK(g.is_node(2));
+		CHECK(g.is_connected(2, 2)); // from original 1->2
+		CHECK(g.is_connected(4, 2)); // from original 4->1
+		CHECK(g.is_connected(2, 3)); // from original 1->3 and 2->3
+		CHECK(g.edges(2, 3).size() == 1); // Duplicate edge was removed
+
+		CHECK_THROWS_WITH(g.merge_replace_node(99, 2),
+		                  "Cannot call gdwg::Graph<N, E>::merge_replace_node on old or new data "
+		                  "if they don't exist in the graph");
+		CHECK_THROWS_WITH(g.merge_replace_node(2, 99),
+		                  "Cannot call gdwg::Graph<N, E>::merge_replace_node on old or new data "
+		                  "if they don't exist in the graph");
+	}
 }
