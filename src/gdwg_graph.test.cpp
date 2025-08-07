@@ -683,4 +683,15 @@ TEST_CASE("Graph Modifiers") {
 		CHECK(g.edges(10, 30).empty());
 		CHECK(ret_it == g.end());
 	}
+
+	SECTION("clear()") {
+		auto g = Graph{1, 2};
+		g.insert_edge(1, 2, "w1");
+		g.insert_node(11);
+
+		g.clear();
+		CHECK(g.empty());
+		CHECK(g.nodes().empty());
+		CHECK(g.begin() == g.end());
+	}
 }
