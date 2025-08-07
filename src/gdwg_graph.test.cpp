@@ -382,4 +382,27 @@ TEST_CASE("Graph Accessors") {
 		auto not_found_dst = g.find("A", "E");
 		CHECK(not_found_dst == g.end());
 	}
+
+	SECTION("connections()") {
+		const auto& g = populated_graph;
+
+		// Multiple connections
+		auto a_connections = g.connections("A");
+		auto expected_a_conn = std::vector<std::string>{"A", "B", "C"};
+		CHECK(a_connections == expected_a_conn);
+
+		// Single connection
+		auto b_connections = g.connections("B");
+		auto expected_b_conn = std::vector<std::string>{"C"};
+		CHECK(b_connections == expected_b_conn);
+
+		// No outgoing connections
+		auto d_connections = g.connections("D");
+		CHECK(d_connections.empty());
+
+		// Non-existent node
+		CHECK_THROWS_WITH(g.connections("E"),
+		                  "Cannot call gdwg::Graph<N, E>::connections if src doesn't exist in the "
+		                  "graph");
+	}
 }
