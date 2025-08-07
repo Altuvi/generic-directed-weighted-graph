@@ -635,4 +635,52 @@ TEST_CASE("Graph Modifiers") {
 		                  "Cannot call gdwg::Graph<N, E>::merge_replace_node on old or new data "
 		                  "if they don't exist in the graph");
 	}
+
+	SECTION("erase_node()") {
+		auto g = Graph{1, 2, 3};
+		g.insert_edge(1, 2, "w1");
+		g.insert_edge(3, 1, "w2");
+
+		CHECK(g.erase_node(1));
+		CHECK_FALSE(g.is_node(1));
+		CHECK(g.nodes().size() == 2);
+
+		// Check all incoming and outgoing edges are gone
+		CHECK_THROWS_AS(g.is_connected(1, 2), std::runtime_error);
+		CHECK_THROWS_AS(g.is_connected(3, 1), std::runtime_error);
+		CHECK(std::distance(g.begin(), g.end()) == 0);
+
+		// Fail to erase a non-existent node
+		CHECK_FALSE(g.erase_node(99));
+	}
+
+	SECTION("erase_edge()") {
+		auto g = Graph{10, 20, 30};
+		g.insert_edge(10, 20, "first");
+		g.insert_edge(10, 20, "second");
+		g.insert_edge(10, 30, "third");
+
+		CHECK(g.erase_edge(10, 20, "first"));
+		CHECK(g.edges(10, 20).size() == 1);
+		CHECK(g.find(10, 20, "first") == g.end());
+		CHECK_FALSE(g.erase_edge(10, 20, "non-existent")); // Non-existent weight
+
+		// Erase (iterator)
+		auto it_to_erase = g.find(10, 30, "third");
+		CHECK(it_to_erase != g.end());
+		auto next_it = g.erase_edge(it_to_erase);
+		CHECK(g.find(10, 30, "third") == g.end());
+		CHECK(next_it == g.end());
+
+		// Erase (iterator, iterator)
+		// 2 edges "third" and "fourth" between nodes 10 and 30
+		g.insert_edge(10, 30, "third");
+		g.insert_edge(10, 30, "fourth");
+		auto it_start = g.find(10, 30, "fourth");
+		auto it_end = g.find(10, 30, "third");
+		++it_end; // Point past the element i.e. end()
+		auto ret_it = g.erase_edge(it_start, it_end);
+		CHECK(g.edges(10, 30).empty());
+		CHECK(ret_it == g.end());
+	}
 }
