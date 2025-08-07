@@ -456,11 +456,11 @@ TEST_CASE("Graph Iterator Access, Comparisons and Extractor") {
 		CHECK(g1 == g2);
 
 		g2.insert_node(999);
-		REQUIRE_FALSE(g1 == g2);
+		CHECK_FALSE(g1 == g2);
 
 		auto g3 = create_spec_graph();
 		g3.insert_edge(31, 1, 1);
-		REQUIRE_FALSE(g1 == g3);
+		CHECK_FALSE(g1 == g3);
 	}
 }
 
@@ -480,10 +480,10 @@ TEST_CASE("Iterator class") {
 		auto it = g.begin();
 		const auto& edge_data = *it;
 
-		REQUIRE(edge_data.from == 1);
-		REQUIRE(edge_data.to == 7);
-		REQUIRE(edge_data.weight.has_value());
-		REQUIRE(edge_data.weight.value() == 4);
+		CHECK(edge_data.from == 1);
+		CHECK(edge_data.to == 7);
+		CHECK(edge_data.weight.has_value());
+		CHECK(edge_data.weight.value() == 4);
 	}
 
 	SECTION("Equality and Inequality (operator==)") {
@@ -491,19 +491,49 @@ TEST_CASE("Iterator class") {
 		auto it2 = g.begin();
 		auto it3 = ++g.begin();
 
-		REQUIRE(it1 == it2);
-		REQUIRE_FALSE(it1 == it3);
-		REQUIRE_FALSE(it1 == g.end());
+		CHECK(it1 == it2);
+		CHECK_FALSE(it1 == it3);
+		CHECK_FALSE(it1 == g.end());
 	}
 
-	SECTION("Pre-increment (operator++)") {
+	SECTION("Pre-increment and Post-increment (operator++)") {
 		auto it = g.begin(); // Points to 1->7 | 4
 
 		auto& ref_it = ++it; // Now points to 1->12 | 9
 
-		REQUIRE(it == ref_it); // They must refer to the same object
-		REQUIRE((*it).from == 1);
-		REQUIRE((*it).to == 12);
-		REQUIRE((*it).weight.value() == 9);
+		CHECK(it == ref_it);
+		CHECK((*it).from == 1);
+		CHECK((*it).to == 12);
+		CHECK((*it).weight.value() == 9);
+
+		auto original_it = it++; // it points to 1->21 | 12
+		CHECK_FALSE(it == original_it);
+
+		CHECK((*it).from == 1);
+		CHECK((*it).to == 21);
+		CHECK((*it).weight.value() == 12);
+
+		CHECK((*original_it).from == 1); // Original points to 1->12 | 9
+		CHECK((*original_it).to == 12);
+		CHECK((*original_it).weight.value() == 9);
+	}
+
+	SECTION("Pre-decrement and Post-decrement (operator--)") {
+		auto it = g.begin();
+		++it; // 1->12 | 9
+		++it; // 1->21 | 12
+
+		// Test pre-decrement
+		--it; // 1->12 | 9
+		CHECK((*it).from == 1);
+		CHECK((*it).to == 12);
+		CHECK((*it).weight.value() == 9);
+
+		// Test post-decrement
+		auto original_it = it--; // 1->7 | 4
+		CHECK((*it).from == 1);
+		CHECK((*it).to == 7);
+		CHECK((*original_it).from == 1); // original should still be 1->12 | 9
+		CHECK((*original_it).to == 12);
 	}
 }
