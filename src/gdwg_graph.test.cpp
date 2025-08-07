@@ -553,3 +553,38 @@ TEST_CASE("Iterator class") {
 		CHECK(it == g.begin());
 	}
 }
+
+TEST_CASE("Graph Modifiers") {
+	using Graph = gdwg::Graph<int, std::string>;
+
+	SECTION("insert_node()") {
+		auto g = Graph{};
+		CHECK(g.insert_node(10));
+		CHECK(g.is_node(10));
+
+		CHECK_FALSE(g.insert_node(10)); // Duplicate node
+		CHECK(g.nodes().size() == 1);
+	}
+
+	SECTION("insert_edge()") {
+		auto g = Graph{10, 20, 30};
+
+		CHECK(g.insert_edge(10, 20, "A"));
+		CHECK(g.is_connected(10, 20));
+
+		CHECK(g.insert_edge(10, 20));
+		CHECK(g.insert_edge(10, 20, "B"));
+		CHECK(g.edges(10, 20).size() == 3);
+
+		CHECK_FALSE(g.insert_edge(10, 20, "A")); // Duplicate edge
+		CHECK(g.edges(10, 20).size() == 3);
+
+		// Non-existent src node
+		CHECK_THROWS_WITH(g.insert_edge(99, 10, "fail"),
+		                  "Cannot call gdwg::Graph<N, E>::insert_edge when either src or dst node does not exist");
+
+		// Non-existent dst node
+		CHECK_THROWS_WITH(g.insert_edge(10, 99, "fail"),
+		                  "Cannot call gdwg::Graph<N, E>::insert_edge when either src or dst node does not exist");
+	}
+}
