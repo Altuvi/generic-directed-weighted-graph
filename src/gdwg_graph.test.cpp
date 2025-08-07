@@ -402,7 +402,50 @@ TEST_CASE("Graph Accessors") {
 
 		// Non-existent node
 		CHECK_THROWS_WITH(g.connections("E"),
-		                  "Cannot call gdwg::Graph<N, E>::connections if src doesn't exist in the "
-		                  "graph");
+		                  "Cannot call gdwg::Graph<N, E>::connections if src doesn't exist in the graph");
+	}
+}
+
+// Helper function to create graph from spec
+gdwg::Graph<int, int> create_spec_graph() {
+	auto g = gdwg::Graph<int, int>{};
+
+	// Insert all nodes first
+	auto nodes = {1, 7, 12, 14, 19, 21, 31, 67};
+	for (const auto& n : nodes) {
+		g.insert_node(n);
+	}
+
+	// Insert all edges
+	g.insert_edge(1, 7, 4);
+	g.insert_edge(1, 12, 9);
+	g.insert_edge(1, 21, 12);
+	g.insert_edge(7, 21, 13);
+	g.insert_edge(12, 19, 16);
+	g.insert_edge(14, 14, 0);
+	g.insert_edge(19, 1, 3);
+	g.insert_edge(19, 21, 2);
+	g.insert_edge(21, 14, 23);
+	g.insert_edge(21, 31, 14);
+
+	return g;
+}
+
+TEST_CASE("Graph Iterator Access, Comparisons and Extractor") {
+	const auto g = create_spec_graph();
+
+	SECTION("begin() and end()") {
+		auto empty_graph = gdwg::Graph<int, int>{};
+		CHECK(empty_graph.begin() == empty_graph.end());
+
+		// begin() points to first element
+		auto it = g.begin();
+		CHECK(it != g.end());
+		CHECK((*it).from == 1);
+		CHECK((*it).to == 7);
+		CHECK((*it).weight.value() == 4);
+
+		// Check for number of edges in graph using iterators
+		CHECK(std::distance(g.begin(), g.end()) == 10);
 	}
 }
