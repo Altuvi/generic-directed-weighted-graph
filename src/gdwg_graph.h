@@ -667,8 +667,9 @@ namespace gdwg {
 		}
 		else {
 			// Create temp edge object to find edge in set
-			auto probe = std::make_unique<WeightedEdge<N, E>>(src, dst, *weight);
-			const auto edge_it = edge_set.find(probe);
+			auto derived_probe = std::make_unique<WeightedEdge<N, E>>(src, dst, *weight);
+			auto base_probe = std::unique_ptr<Edge<N, E>>{std::move(derived_probe)};
+			const auto edge_it = edge_set.find(base_probe);
 
 			if (edge_it != edge_set.end()) {
 				return iterator(this, src_it, dst_it, edge_it);

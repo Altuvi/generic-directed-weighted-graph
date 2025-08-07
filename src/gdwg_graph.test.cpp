@@ -350,4 +350,36 @@ TEST_CASE("Graph Accessors") {
 		                  "Cannot call gdwg::Graph<N, E>::edges if src or dst node don't exist in "
 		                  "the graph");
 	}
+
+	SECTION("find()") {
+		const auto& g = populated_graph;
+
+		// Find an unweighted edge
+		auto found_uw = g.find("A", "B");
+		CHECK(found_uw != g.end());
+		CHECK((*found_uw).from == "A");
+		CHECK((*found_uw).to == "B");
+		CHECK_FALSE((*found_uw).weight.has_value());
+
+		// Find a weighted edge
+		auto found_w = g.find("A", "B", 5);
+		CHECK(found_w != g.end());
+		CHECK((*found_w).weight.value() == 5);
+
+		// Find a non-existent weighted edge
+		auto not_found_w = g.find("A", "B", 999);
+		CHECK(not_found_w == g.end());
+
+		// Find a non-existent unweighted edge
+		auto not_found_uw = g.find("B", "C");
+		CHECK(not_found_uw == g.end());
+
+		// Find an edge from a node with no outgoing edges
+		auto not_found_src = g.find("D", "A");
+		CHECK(not_found_src == g.end());
+
+		// Find an edge to a non-existent node
+		auto not_found_dst = g.find("A", "E");
+		CHECK(not_found_dst == g.end());
+	}
 }
