@@ -4,6 +4,11 @@
 
 # 1 Change Log <a name="1-change-log"></a>
 
+* 27/07/25, Clarified throwing behaviour in `replace_node` function. Removed disclaimer about `Graph()` throwing nothing. 
+* 27/07/25, Edited typos of `edge` to `Edge`
+* 31/07/25, Explicitly noting that Iterator Invalidation does not have to be built by students, but instead is assumed as a post condition after relevant functions.
+* 3/08/25, Explicitly noting that internal representation of edges do not have to be `WeightedEdge` or `UnweightedEdge`, as long as public methods and requirements are fulfilled.
+
 # 2 The Task <a name="2-the-task"></a>
 
 In this assignment, you will write a *generic directed weighted graph* (GDWG) with value-semantics in C++. Both the data stored at a node and the weight stored at an edge will be parameterised types. The types may be different. For example, here is a graph with nodes storing `std::string` and edges weighted by `int`:
@@ -32,6 +37,10 @@ To summarise, you will need to implement the following classes along with `gdwg:
 * `WeightedEdge`: A derived class of `Edge` that represents an edge with an associated weight.
 * `UnweightedEdge`: A derived class of `Edge` that represents an edge without an associated weight.
 
+Please note that these `Edge` subclasses are not necessarily required for a working internal representation of edges in your `Graph` class. Unless the function parameter types or return types explicitly mention `Edge`, `WeightedEdge`, or `UnweightedEdge`, you can use whatever internal representation you choose to use for `Edge` in your `Graph` when referring to function effects.
+
+For example, in `insert_edge`, the effects note "If weight is std::nullopt, an `UnweightedEdge` is created. Otherwise, a `WeightedEdge` with the specified weight is created." You can use whatever internal representation you choose (Including actual `Edge` subclasses) to represent `UnweightedEdge` or `WeightedEdge`. In contrast, for functions like the `edges` function, you must return `std::vector<std::unique_ptr<Edge<N,E>>>` which will require actual `Edge` unique pointers and concrete `UnweightedEdge` or `WeightedEdge` subclasses. 
+
 Note that edges can be **reflexive**, meaning the source and destination nodes of an edge could be the same.
 
 __*G*__ is a multi-edged graph, as there may be two edges from the same source node to the same destination node with two different weights. However, two edges from the same source node to the same destination node **cannot** have the same weight.
@@ -42,7 +51,7 @@ Some words have special meaning in this document. This section precisely defines
 
 * *Preconditions*: the conditions that the function assumes to hold whenever it is called; violation of any preconditions results in undefined behaviours.
 * *Effects*: the actions performed by the function.
-* *Postconditions*: the conditions (sometimes termed observable results) established by the function.
+* *Postconditions*: the conditions (sometimes termed observable results) established by the function. For iterator invalidation, this is an assumed postcondition, and does not have to be written by students.
 * *Returns*: a description of the value(s) returned by the function.
 * *Throws*: any exceptions thrown by the function, and the conditions that would cause the exception.
 * *Complexity*: the time and/or space complexity of the function.
@@ -73,8 +82,6 @@ Graph();
 ```
 
 1. *Effects*: <a href="https://en.cppreference.com/w/cpp/language/value_initialization">Value initialises</a> all members.
-
-2. *Throws*: Nothing.
 
 ```cpp
 Graph(std::initializer_list<N> il);
@@ -161,7 +168,7 @@ auto get_nodes() -> std::pair<N, N>;
   10. *Returns*: A pair of the source and destination nodes of the edge.
 
 ```cpp
-auto operator==(edge const& other) -> bool;
+auto operator==(Edge const& other) -> bool;
 ```
   11. *Returns*: Returns true if two edges are equal, false otherwise
 
@@ -225,7 +232,7 @@ auto insert_edge(N const& src, N const& dst, std::optional<E> weight = std::null
 auto replace_node(N const& old_data, N const& new_data) -> bool;
 ```
 
-8. *Effects*: Replaces the original data, `old_data`, stored at this particular node by the replacement data, `new_data`. Does nothing if `new_data` already exists as a node.
+8. *Effects*: Replaces the original data, `old_data`, stored at this particular node by the replacement data, `new_data`. If `old_data` does not exist, throw. If `old_data` exists, do not replace `old_data` if `new_data` already exists as a node.
 
 9. *Postconditions*: All iterators are invalidated.
 
@@ -346,7 +353,7 @@ auto clear() noexcept -> void;
 7. *Complexity*: *O*(*n*), where *n* is the number of stored nodes.
 
 ```cpp
-[[nodiscard]] auto edges(N const& src, N const& dst) -> std::vector<std::unique_ptr<edge<N,E>>>;
+[[nodiscard]] auto edges(N const& src, N const& dst) -> std::vector<std::unique_ptr<Edge<N,E>>>;
 ```
 
 8. *Returns*: All edges from `src` to `dst`, start with the unweighted edge (if exists), then the rest of the weighted edges are sorted in ascending order by edge weights. This returns **copies** of the specified data.
