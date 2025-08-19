@@ -8,6 +8,7 @@
 * 27/07/25, Edited typos of `edge` to `Edge`
 * 31/07/25, Explicitly noting that Iterator Invalidation does not have to be built by students, but instead is assumed as a post condition after relevant functions.
 * 3/08/25, Explicitly noting that internal representation of edges do not have to be `WeightedEdge` or `UnweightedEdge`, as long as public methods and requirements are fulfilled.
+* 6/08/25, Typo in `using` keyword removed in extractor example, copy/pasted complexity time for all `erase_edge` functions.
 
 # 2 The Task <a name="2-the-task"></a>
 
@@ -308,7 +309,7 @@ auto erase_edge(iterator i, iterator s) -> iterator;
 
 29. *Effects*: Erases all edges between the iterators `[i, s)`. `[i, s)` must refer to a valid range in `*this` - `s` must come strictly after `i`.
 
-30. *Complexity* *O*(*d*(log( *n*) + *e*)), where *d* = `std::distance(i, s)`. [*Note*: This complexity requirement is slightly weaker than a real-world container to help make the assignment easier. —*end note*]
+30. *Complexity* *O*(*d*(log( *n*) + *e*)), where *d* = `std::distance(i, s)`, *n* is the total number of stored nodes and *e* is the total number of stored edges.[*Note*: This complexity requirement is slightly weaker than a real-world container to help make the assignment easier. —*end note*]
 
 31. *Returns*: An iterator equivalent to `s` prior to the items iterated through being erased. If no such element exists, returns `end()`.
 
@@ -441,7 +442,6 @@ friend auto operator<<(std::ostream& os, Graph const& g) -> std::ostream&;
 
 [*Example*:
 ```cpp
-using graph = gdwg::Graph<int, int>;
 auto const v = std::vector<std::tuple<int, int, std::optional<int>>>{
     {4, 1, -4},
     {3, 2, 2},
@@ -457,7 +457,7 @@ auto const v = std::vector<std::tuple<int, int, std::optional<int>>>{
     {5, 2, std::nullopt},
 };
 
-auto g = Graph{};
+auto g =  gdwg::Graph<int, int>{};
 for (const auto& [from, to, weight] : v) {
     g.insert_node(from);
     g.insert_node(to);
